@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Super CFO | KPI Explorer</title>
+<style>
+:root{
+ --bg:#f4f6fa;--panel:#fff;--ink:#182230;--muted:#667085;--line:#e7ebf1;
+ --nav:#101b2d;--blue:#3559e0;--blue2:#edf1ff;--green:#16865b;--greenbg:#e8f6ef;
+ --red:#d64242;--redbg:#fff0f0;--amber:#b7791f;--shadow:0 8px 28px rgba(20,35,60,.06);
+}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.45 Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+button,select{font:inherit}button{cursor:pointer}
+.topbar{height:68px;background:var(--nav);color:white;display:flex;align-items:center;justify-content:space-between;padding:0 28px;gap:20px}
+.brand{display:flex;align-items:center;gap:11px;font-weight:750;font-size:18px;letter-spacing:.2px}
+.logo{width:34px;height:34px;border-radius:11px;background:linear-gradient(135deg,#6384ff,#8c69e8);display:grid;place-items:center;font-weight:900}
+.nav{display:flex;gap:7px;margin-left:35px;flex:1}
+.nav button{border:0;background:transparent;color:#b8c2d3;padding:11px 15px;border-radius:9px}
+.nav button.active{background:#24344d;color:#fff}
+.topright{display:flex;align-items:center;gap:14px;color:#c7d0de;font-size:13px}
+.pill{border:1px solid #394861;border-radius:30px;padding:7px 11px}
+.layout{display:grid;grid-template-columns:76px 1fr;min-height:calc(100vh - 68px)}
+.sidebar{background:#fff;border-right:1px solid var(--line);padding:17px 12px;display:flex;flex-direction:column;align-items:center;gap:12px}
+.sidebtn{width:46px;height:46px;border:0;border-radius:13px;background:transparent;color:#667085;font-size:19px}
+.sidebtn.active{background:var(--blue2);color:var(--blue)}
+main{padding:27px clamp(18px,3vw,44px) 50px;max-width:1600px;width:100%;margin:auto}
+.pagehead{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;margin-bottom:24px}
+.eyebrow{font-size:11px;font-weight:750;letter-spacing:1.2px;color:var(--blue);text-transform:uppercase}
+h1{font-size:29px;margin:4px 0 5px;letter-spacing:-.7px}
+.sub{color:var(--muted);margin:0}
+.controls{display:flex;gap:10px;flex-wrap:wrap}
+select{border:1px solid var(--line);background:#fff;border-radius:10px;padding:10px 34px 10px 12px;color:#344054;min-width:150px}
+.summary{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-bottom:18px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:15px;padding:17px 18px;box-shadow:var(--shadow)}
+.statlabel{color:var(--muted);font-size:12px;font-weight:600}.statnum{font-size:28px;font-weight:750;margin-top:7px;letter-spacing:-.7px}
+.statfoot{font-size:11px;color:var(--muted);margin-top:2px}.green{color:var(--green)}.red{color:var(--red)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+.toolbar{display:flex;justify-content:space-between;align-items:center;padding:17px 19px;border-bottom:1px solid var(--line);gap:14px;flex-wrap:wrap}
+.toolbar h2{font-size:16px;margin:0}.muted{color:var(--muted)}
+.tabs{display:flex;gap:6px;background:#f3f5f8;padding:4px;border-radius:10px}
+.tabs button{border:0;background:transparent;border-radius:8px;padding:8px 12px;color:#667085;font-size:12px}
+.tabs button.active{background:#fff;color:#1d2939;box-shadow:0 1px 4px #00000012;font-weight:700}
+.content{display:grid;grid-template-columns:minmax(360px,1.1fr) minmax(360px,1fr);gap:18px;margin-top:18px;align-items:start}
+.wheelpanel{padding-bottom:15px;overflow:hidden}
+.wheelwrap{padding:12px 16px 0;display:flex;justify-content:center;align-items:center;min-height:410px}
+#wheel{width:min(100%,570px);height:auto;overflow:visible}
+.wheelhint{text-align:center;color:var(--muted);font-size:12px;padding:0 18px 12px}
+.legend{display:flex;gap:15px;justify-content:center;color:var(--muted);font-size:11px}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+.kpilist{padding:12px 15px 16px}
+.grouphead{display:flex;justify-content:space-between;align-items:center;padding:12px 4px 7px;color:#667085;font-size:11px;font-weight:800;letter-spacing:.8px;text-transform:uppercase}
+.kpirow{width:100%;display:flex;align-items:center;gap:11px;border:1px solid transparent;background:#fff;text-align:left;padding:11px 10px;border-radius:11px;margin:3px 0}
+.kpirow:hover,.kpirow.selected{background:#f7f8fc;border-color:#dfe5f1}
+.statusdot{width:9px;height:9px;border-radius:50%;flex:none}
+.kpiname{font-weight:650;flex:1}.kpivalue{font-weight:750;font-variant-numeric:tabular-nums}.trend{font-size:11px;color:var(--muted);min-width:42px;text-align:right}
+.details{margin-top:18px;padding:19px}
+.detailtop{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.detailtop h2{margin:0;font-size:19px}.tag{border-radius:30px;padding:5px 9px;font-size:11px;font-weight:750}
+.tag.good{color:var(--green);background:var(--greenbg)}.tag.bad{color:var(--red);background:var(--redbg)}
+.detailgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:18px 0}
+.detailmetric{background:#f7f8fa;border-radius:11px;padding:12px}.detailmetric span{display:block;color:var(--muted);font-size:11px}.detailmetric strong{display:block;font-size:20px;margin-top:4px}
+.formula{background:#f7f8fc;border:1px solid var(--line);padding:12px;border-radius:10px;font-family:ui-monospace,monospace;font-size:12px;overflow-wrap:anywhere}
+.explain{color:#475467;margin:12px 0 0}
+.footer{margin-top:20px;color:#98a2b3;font-size:11px;text-align:center}
+.empty{padding:35px;text-align:center;color:var(--muted)}
+@media(max-width:900px){.content{grid-template-columns:1fr}.summary{grid-template-columns:repeat(2,1fr)}.pagehead{align-items:flex-start;flex-direction:column}.topbar{padding:0 15px}.topright{display:none}.nav{margin-left:10px}}
+@media(max-width:560px){.layout{grid-template-columns:54px 1fr}.sidebar{padding:12px 4px}.sidebtn{width:40px;height:40px}.summary{gap:8px}.stat{padding:13px}.statnum{font-size:23px}.nav button{padding:9px 8px;font-size:12px}.brand{font-size:15px}main{padding:20px 12px}.detailgrid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<header class="topbar">
+ <div class="brand"><div class="logo">S</div><span>SUPER CFO</span></div>
+ <nav class="nav"><button class="active">Analysis</button><button onclick="toast('Reports module is planned for Version 2.')">Reports</button><button onclick="toast('Forecast module is planned for Version 3.')">Forecast</button></nav>
+ <div class="topright"><span class="pill">DEMO WORKSPACE</span><span>● Sample data</span></div>
+</header>
+<div class="layout">
+ <aside class="sidebar">
+  <button class="sidebtn" title="Overview" onclick="toast('Overview module is planned.')">▦</button>
+  <button class="sidebtn active" title="KPI Explorer">◉</button>
+  <button class="sidebtn" title="Trends" onclick="toast('Trends module is planned.')">⌁</button>
+  <button class="sidebtn" title="Cash flow" onclick="toast('Cash flow module is planned.')">◌</button>
+  <button class="sidebtn" title="Reports" onclick="toast('Reports module is planned.')">▤</button>
+ </aside>
+ <main>
+  <div class="pagehead">
+   <div><div class="eyebrow">Financial intelligence / Analysis</div><h1>KPI Explorer</h1><p class="sub">Monitor business health across key financial perspectives.</p></div>
+   <div class="controls">
+    <select id="company"><option>ABC Manufacturing Pvt Ltd</option><option>ABC Components – Chennai</option><option>ABC Components – Bengaluru</option></select>
+    <select id="period"><option value="Mar 2025">March 2025</option><option value="Feb 2025">February 2025</option><option value="Jan 2025">January 2025</option><option value="Q4 FY25">Q4 FY 2024–25</option></select>
+   </div>
+  </div>
+  <section class="summary">
+   <div class="stat"><div class="statlabel">TOTAL KPIs</div><div class="statnum" id="allCount">20</div><div class="statfoot">Across 5 perspectives</div></div>
+   <div class="stat"><div class="statlabel">ON TRACK</div><div class="statnum green" id="goodCount">13</div><div class="statfoot">Meeting configured targets</div></div>
+   <div class="stat"><div class="statlabel">OFF TRACK</div><div class="statnum red" id="badCount">7</div><div class="statfoot">Require management attention</div></div>
+   <div class="stat"><div class="statlabel">OVERALL HEALTH</div><div class="statnum" id="health">65%</div><div class="statfoot">On-track KPIs / total KPIs</div></div>
+  </section>
+  <section class="panel">
+   <div class="toolbar"><div><h2>Business performance map</h2><span class="muted" style="font-size:12px">KPIs grouped by financial perspective</span></div>
+    <div class="tabs" id="filters"><button class="active" data-filter="All">All KPIs</button><button data-filter="On Track">On track</button><button data-filter="Off Track">Off track</button></div>
+   </div>
+  </section>
+  <div class="content">
+   <section class="panel wheelpanel">
+    <div class="toolbar"><h2>KPI perspective wheel</h2><span class="muted" style="font-size:11px">Select a segment</span></div>
+    <div class="wheelwrap"><svg id="wheel" viewBox="0 0 560 430" role="img" aria-label="KPI perspective wheel"></svg></div>
+    <div class="legend"><span><i class="dot" style="background:#19a36b"></i>On track</span><span><i class="dot" style="background:#df4545"></i>Off track</span></div>
+    <div class="wheelhint">Illustrative KPI results. Targets should be configured for each business.</div>
+   </section>
+   <section class="panel">
+    <div class="toolbar"><h2 id="listTitle">All KPIs</h2><span class="muted" id="visibleCount">20 indicators</span></div>
+    <div class="kpilist" id="kpilist"></div>
+   </section>
+  </div>
+  <section class="panel details" id="details">
+   <div class="detailtop"><div><div class="eyebrow">Selected indicator</div><h2 id="detailName">Current Ratio</h2></div><span class="tag bad" id="detailStatus">Off Track</span></div>
+   <div class="detailgrid">
+    <div class="detailmetric"><span>Actual</span><strong id="detailActual">1.42x</strong></div>
+    <div class="detailmetric"><span>Target</span><strong id="detailTarget">≥ 1.80x</strong></div>
+    <div class="detailmetric"><span>Previous period</span><strong id="detailPrevious">1.51x</strong></div>
+   </div>
+   <div class="muted" style="font-size:11px;font-weight:700;margin-bottom:6px">CALCULATION</div><div class="formula" id="detailFormula">Current Assets ÷ Current Liabilities</div>
+   <p class="explain" id="detailExplain">The current ratio is below the configured target. Review short-term liabilities, collections and inventory conversion. This is an indicator for investigation, not a standalone conclusion about liquidity.</p>
+  </section>
+  <div class="footer">SUPER CFO DEMO • Fictional manufacturing data • KPI status is illustrative and not financial advice.</div>
+ </main>
+</div>
+<div id="toast" style="position:fixed;bottom:20px;right:20px;background:#172b4d;color:white;padding:11px 15px;border-radius:10px;display:none;box-shadow:var(--shadow);z-index:5"></div>
+<script>
+const groups = [
+ {name:"Liquidity",color:"#4f6bed",items:[
+  ["Current Ratio","1.42x","≥ 1.80x","1.51x",false,"Current Assets ÷ Current Liabilities","Below target. Review short-term obligations, collections and inventory conversion."],
+  ["Quick Ratio","0.82x","≥ 1.00x","0.91x",false,"(Current Assets − Inventory) ÷ Current Liabilities","Quick assets are below the configured threshold. Review cash availability and receivable ageing."],
+  ["Working Capital","₹18.6L","≥ ₹15.0L","₹17.2L",true,"Current Assets − Current Liabilities","Positive working capital is above the configured minimum."],
+  ["Cash Ratio","0.38x","≥ 0.30x","0.34x",true,"Cash & Cash Equivalents ÷ Current Liabilities","Cash coverage is above the configured minimum."]
+ ]},
+ {name:"Profitability",color:"#9a67d5",items:[
+  ["Gross Profit Margin","32.5%","≥ 30.0%","31.8%",true,"Gross Profit ÷ Revenue × 100","Gross margin is above target. Monitor product and material mix."],
+  ["EBITDA Margin","11.2%","≥ 12.0%","12.1%",false,"EBITDA ÷ Revenue × 100","EBITDA margin is below target. Review overhead absorption and contribution by product."],
+  ["Net Profit Margin","6.8%","≥ 5.0%","6.2%",true,"Net Profit ÷ Revenue × 100","Net margin exceeds the configured minimum."],
+  ["Return on Assets","8.4%","≥ 8.0%","8.1%",true,"Net Profit ÷ Average Total Assets × 100","Return on assets is marginally above target."]
+ ]},
+ {name:"Cash Flow",color:"#18a47b",items:[
+  ["Operating Cash Flow","₹12.4L","≥ ₹10.0L","₹9.8L",true,"Cash generated from operating activities","Operating cash generation exceeds target."],
+  ["Cash Flow Margin","7.6%","≥ 8.0%","6.9%",false,"Operating Cash Flow ÷ Revenue × 100","Cash conversion from revenue is below target."],
+  ["Free Cash Flow","₹8.1L","≥ ₹5.0L","₹6.2L",true,"Operating Cash Flow − Capital Expenditure","Free cash flow exceeds the configured minimum."],
+  ["Cash Conversion Cycle","74 days","≤ 65 days","71 days",false,"Inventory Days + Receivable Days − Payable Days","The cycle is longer than target. Investigate inventory holding and collection days."]
+ ]},
+ {name:"Efficiency",color:"#d28a32",items:[
+  ["Inventory Days","52 days","≤ 45 days","49 days",false,"Average Inventory ÷ Cost of Sales × Days","Inventory is held longer than the configured target."],
+  ["Debtor Days","48 days","≤ 45 days","46 days",false,"Average Trade Receivables ÷ Credit Sales × Days","Collection period exceeds target. Review overdue customer balances."],
+  ["Creditor Days","26 days","≥ 25 days","24 days",true,"Average Trade Payables ÷ Credit Purchases × Days","Supplier payment days are around the configured minimum."],
+  ["Asset Turnover","1.34x","≥ 1.20x","1.29x",true,"Revenue ÷ Average Total Assets","Asset utilisation is above target."]
+ ]},
+ {name:"Gearing & Solvency",color:"#64748b",items:[
+  ["Debt to Equity","0.72x","≤ 1.00x","0.76x",true,"Total Debt ÷ Shareholders’ Equity","Leverage is within the configured ceiling."],
+  ["Debt to Total Assets","38%","≤ 45%","40%",true,"Total Debt ÷ Total Assets × 100","Debt funding as a proportion of assets is within target."],
+  ["Interest Coverage","2.4x","≥ 3.0x","2.8x",false,"EBIT ÷ Finance Costs","Interest coverage is below target; review operating earnings and borrowing costs."],
+  ["Equity Ratio","42%","≥ 40%","41%",true,"Shareholders’ Equity ÷ Total Assets × 100","Equity funding is above the configured minimum."]
+ ]}
+];
+let activeFilter="All", selected=null, activeGroup=null;
+const all=()=>groups.flatMap(g=>g.items.map((x)=>({name:x[0],actual:x[1],target:x[2],previous:x[3],good:x[4],formula:x[5],explain:x[6],group:g.name,color:g.color})));
+function toast(s){const t=document.getElementById('toast');t.textContent=s;t.style.display='block';setTimeout(()=>t.style.display='none',2200)}
+function updateSummary(){let a=all(),g=a.filter(x=>x.good).length,b=a.length-g;document.getElementById('allCount').textContent=a.length;document.getElementById('goodCount').textContent=g;document.getElementById('badCount').textContent=b;document.getElementById('health').textContent=Math.round(g/a.length*100)+'%'}
+function visibleItems(){return all().filter(x=>(activeFilter==="All"||(activeFilter==="On Track"&&x.good)||(activeFilter==="Off Track"&&!x.good))&&(!activeGroup||x.group===activeGroup))}
+function renderList(){
+ const items=visibleItems();document.getElementById('visibleCount').textContent=items.length+' indicators';document.getElementById('listTitle').textContent=activeGroup||activeFilter;
+ const root=document.getElementById('kpilist');root.innerHTML='';
+ if(!items.length){root.innerHTML='<div class="empty">No KPIs in this selection.</div>';return}
+ let by={};items.forEach(x=>(by[x.group]??=[]).push(x));
+ Object.entries(by).forEach(([group,arr])=>{let h=document.createElement('div');h.className='grouphead';h.innerHTML=`<span>${group}</span><span>${arr.length} KPIs</span>`;root.appendChild(h);
+ arr.forEach(x=>{let b=document.createElement('button');b.className='kpirow'+(selected?.name===x.name?' selected':'');b.innerHTML=`<i class="statusdot" style="background:${x.good?'#19a36b':'#df4545'}"></i><span class="kpiname">${x.name}</span><span class="kpivalue">${x.actual}</span><span class="trend">${x.good?'On track':'Off track'}</span>`;b.onclick=()=>selectKpi(x);root.appendChild(b)})});
+}
+function selectKpi(x){selected=x;document.getElementById('detailName').textContent=x.name;document.getElementById('detailActual').textContent=x.actual;document.getElementById('detailTarget').textContent=x.target;document.getElementById('detailPrevious').textContent=x.previous;document.getElementById('detailFormula').textContent=x.formula;document.getElementById('detailExplain').textContent=x.explain;let s=document.getElementById('detailStatus');s.textContent=x.good?'On Track':'Off Track';s.className='tag '+(x.good?'good':'bad');renderList()}
+function polar(cx,cy,r,a){let rad=(a-90)*Math.PI/180;return [cx+r*Math.cos(rad),cy+r*Math.sin(rad)]}
+function arcPath(cx,cy,r1,r2,a1,a2){let p1=polar(cx,cy,r2,a1),p2=polar(cx,cy,r2,a2),p3=polar(cx,cy,r1,a2),p4=polar(cx,cy,r1,a1);let large=a2-a1>180?1:0;return `M ${p1} A ${r2} ${r2} 0 ${large} 1 ${p2} L ${p3} A ${r1} ${r1} 0 ${large} 0 ${p4} Z`}
+function renderWheel(){
+ const svg=document.getElementById('wheel');svg.innerHTML='';const ns='http://www.w3.org/2000/svg',cx=280,cy=215,r1=105,r2=181;
+ groups.forEach((g,i)=>{let start=-90+i*72+3,end=-90+(i+1)*72-3;let count=g.items.length,good=g.items.filter(x=>x[4]).length;
+ let path=document.createElementNS(ns,'path');path.setAttribute('d',arcPath(cx,cy,r1,r2,start,end));path.setAttribute('fill',good/count>=.7?'#1a9b6d':good/count>=.5?'#d69b35':'#d94747');path.setAttribute('stroke','#fff');path.setAttribute('stroke-width','4');path.style.cursor='pointer';path.onclick=()=>{activeGroup=activeGroup===g.name?null:g.name;renderList();renderWheel()};svg.appendChild(path);
+ let mid=(start+end)/2,[tx,ty]=polar(cx,cy,(r1+r2)/2,mid);let t=document.createElementNS(ns,'text');t.setAttribute('x',tx);t.setAttribute('y',ty+4);t.setAttribute('text-anchor','middle');t.setAttribute('fill','#fff');t.setAttribute('font-size','12');t.setAttribute('font-weight','700');t.textContent=`${good}/${count}`;svg.appendChild(t);
+ let [lx,ly]=polar(cx,cy,205,mid);let label=document.createElementNS(ns,'text');label.setAttribute('x',lx);label.setAttribute('y',ly);label.setAttribute('text-anchor','middle');label.setAttribute('fill','#475467');label.setAttribute('font-size','11');label.setAttribute('font-weight','700');label.textContent=g.name;svg.appendChild(label);
+ });
+ let c=document.createElementNS(ns,'circle');c.setAttribute('cx',cx);c.setAttribute('cy',cy);c.setAttribute('r',85);c.setAttribute('fill','#f7f8fc');c.setAttribute('stroke','#e8ebf2');svg.appendChild(c);
+ let t=document.createElementNS(ns,'text');t.setAttribute('x',cx);t.setAttribute('y',cy-7);t.setAttribute('text-anchor','middle');t.setAttribute('font-size','28');t.setAttribute('font-weight','800');t.setAttribute('fill','#182230');t.textContent='65%';svg.appendChild(t);
+ let s=document.createElementNS(ns,'text');s.setAttribute('x',cx);s.setAttribute('y',cy+17);s.setAttribute('text-anchor','middle');s.setAttribute('font-size','11');s.setAttribute('fill','#667085');s.textContent='KPI HEALTH';svg.appendChild(s);
+}
+document.getElementById('filters').addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;activeFilter=b.dataset.filter;activeGroup=null;document.querySelectorAll('#filters button').forEach(x=>x.classList.toggle('active',x===b));renderList();renderWheel()});
+document.getElementById('period').addEventListener('change',e=>{toast('Demo period selected: '+e.target.value+'. Connect period-specific financial data in the next development phase.')});
+document.getElementById('company').addEventListener('change',e=>{toast('Demo company selected: '+e.target.value+'. Multi-company data separation comes in a later phase.')});
+updateSummary();renderWheel();renderList();selectKpi(all()[0]);
+</script>
+</body>
+</html>
